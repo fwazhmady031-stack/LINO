@@ -171,4 +171,21 @@ input,textarea{border:1px solid #ffd2b3!important;border-radius:14px!important;p
 <script>
 document.body.prepend(document.getElementById('cats'));
 document.body.prepend(document.getElementById('top'));
-</script>
+</script> <style>
+#top,#top b{color:#fff!important}
+</style>
+<script>
+let formEls=[];
+document.querySelectorAll('h1,h2,input,textarea,button').forEach(e=>{
+  if(e.textContent.includes('انشر منتجك')||e.tagName=='TEXTAREA'||e.textContent.trim()=='نشر'||e.textContent.includes('صورة من')) formEls.push(e);
+});
+formEls.push(...[...document.querySelectorAll('input')].slice(0,3));
+formEls.forEach(e=>e.style.display='none');
+document.querySelectorAll('div').forEach(d=>{
+  if(d.textContent.trim()=='+') d.onclick=()=>{
+    let show=formEls[0].style.display=='none';
+    formEls.forEach(e=>e.style.display=show?'':'none');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+});
+                     </script>
