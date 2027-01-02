@@ -1,105 +1,79 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لينو</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f4f4f4;padding-bottom:75px}
-header{background:#ff6a00;color:#fff;padding:18px;position:sticky;top:0;z-index:9}
-.logo{font-size:36px;font-weight:900}.logo span{color:#222}
-input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:6px 0 12px}
-header input{border:0;margin:12px 0 0}
-.banner{margin:14px;background:#222;color:#fff;border-radius:18px;padding:18px}
-.cats{display:flex;gap:8px;overflow:auto;padding:0 14px 12px}
-.cat{min-width:76px;background:#fff;border-radius:16px;padding:10px;text-align:center;border:2px solid #fff}
-.cat b{display:block;font-size:27px}.cat.on{border-color:#ff6a00;color:#ff6a00;font-weight:bold}
-h2{padding:0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
-.card{background:#fff;border-radius:17px;overflow:hidden}.pic{height:135px;background:#ffe8d6;display:grid;place-items:center;font-size:65px;position:relative}
-.pic img{width:100%;height:100%;object-fit:cover}.heart{position:absolute;top:8px;left:8px;border:0;background:#fff;width:35px;height:35px;border-radius:50%}
-.info{padding:11px}.price{color:#ff6a00;font-size:19px;font-weight:900}.meta{display:flex;justify-content:space-between;color:#888;font-size:13px}
-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);padding:8px;box-shadow:0 -3px 15px #0002}
-nav button{border:0;background:none;color:#777}nav b{display:block;font-size:22px}
-.plus b{background:#ff6a00;color:#fff;width:47px;height:47px;line-height:47px;border-radius:50%;margin:-23px auto 2px;font-size:31px}
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:flex-end}.modal.open{display:flex}
-.sheet{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
-.pub{width:100%;background:#ff6a00;color:#fff;border:0;padding:15px;border-radius:13px;font-size:18px;font-weight:bold}
-.close{float:left;border:0;background:#eee;width:37px;height:37px;border-radius:50%}
-.dpic{height:240px;background:#ffe8d6;border-radius:17px;display:grid;place-items:center;font-size:105px;overflow:hidden}.dpic img{width:100%;height:100%;object-fit:cover}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts a{text-align:center;color:#fff;text-decoration:none;padding:14px;border-radius:12px;font-weight:bold}
-#toast{display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:11px 18px;border-radius:25px;z-index:99;max-width:92%;text-align:center}
-</style></head><body>
-<header><div class="logo">لينو<span>.</span></div><div>بيع واشتري كل شي بسوريا</div>
-<input id="search" placeholder="🔍 دور على منتج..."></header>
-<div class="banner"><h3>عندك شي ما عاد بدك ياه؟</h3><p>صوّرو وانشرو وخلي الناس تشتريه</p></div>
-<div class="cats" id="cats"></div><h2 id="title">أحدث المنتجات</h2>
-<main class="grid" id="grid"></main>
-<nav><button onclick="setCat('الكل')"><b>🏠</b>الرئيسية</button>
-<button onclick="toast('التصنيفات فوق')"><b>🧩</b>التصنيفات</button>
-<button class="plus" onclick="addM.classList.add('open')"><b>+</b>انشر</button>
-<button onclick="onlyFav=true;title.textContent='المفضلة';draw()"><b>❤️</b>المفضلة</button>
-<button onclick="toast('قريباً')"><b>👤</b>حسابي</button></nav><div class="modal" id="addM"><div class="sheet">
-<button class="close" onclick="addM.classList.remove('open')">✕</button><h3>انشر منتجك</h3>
-<label>الصورة</label><input type="file" id="photo" accept="image/*">
-<label>اسم المنتج</label><input id="nm">
-<label>السعر</label><input id="pr" placeholder="450 $">
-<label>التصنيف</label><select id="ct"><option>موبايلات</option><option>سيارات</option><option>ملابس</option><option>أثاث</option><option>عقارات</option><option>إلكترونيات</option><option>أخرى</option></select>
-<label>المدينة</label><select id="ci"><option>دمشق</option><option>حلب</option><option>حمص</option><option>اللاذقية</option><option>طرطوس</option><option>حماة</option><option>إدلب</option><option>درعا</option><option>الحسكة</option><option>دير الزور</option><option>الرقة</option><option>السويداء</option></select>
-<label>رقم الموبايل</label><input id="ph">
-<label>الوصف</label><textarea id="ds"></textarea>
-<button class="pub" id="pubBtn" onclick="publish()">نشر المنتج 🚀</button></div></div>
-<div class="modal" id="detM"><div class="sheet" id="detail"></div></div>
+*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#f5f5f7}
+header{background:#111;color:#fff;padding:18px}header h1{margin:0}
+#search{width:100%;padding:12px;border:0;border-radius:12px;margin-top:12px;font-size:16px}
+#cats{display:flex;gap:8px;overflow:auto;padding:12px}
+.cat{background:#fff;border:1px solid #ddd;padding:9px 14px;border-radius:20px;white-space:nowrap}
+.cat.on{background:#111;color:#fff}#title{padding:0 15px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px #0001}
+.card img,.noimg{width:100%;height:150px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:64px;background:#eee}
+.info{padding:12px}.price{color:#0a7;font-weight:bold;font-size:18px}
+.call{display:block;text-align:center;background:#0a7;color:#fff;text-decoration:none;padding:10px;border-radius:10px;margin-top:8px}
+.fav{float:left;background:none;border:0;font-size:22px}
+#add{position:fixed;bottom:20px;left:20px;background:#111;color:#fff;border:0;border-radius:30px;padding:15px 22px;font-size:17px}
+#modal{display:none;position:fixed;inset:0;background:#0008;overflow:auto;z-index:5}
+.box{background:#fff;margin:25px 15px;padding:20px;border-radius:18px}
+.box input,.box select,.box textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.pick{display:flex;gap:10px}.pick label{flex:1;text-align:center;background:#eee;padding:15px;border-radius:12px;font-size:17px}
+.pick input{display:none}
+.pub{width:100%;background:#0a7;color:#fff;border:0;padding:14px;border-radius:12px;font-size:17px;margin-top:10px}
+#toast{display:none;position:fixed;top:20px;right:20px;left:20px;background:#111;color:#fff;padding:14px;border-radius:12px;text-align:center;z-index:9}
+</style>
+</head>
+<body>
+<header><h1>🛍️ لينو</h1><input id="search" placeholder="ابحث عن منتج..." oninput="draw()"></header>
+<div id="cats"></div><h2 id="title">كل المنتجات</h2><div id="grid"></div>
+<button id="add" onclick="modal.style.display='block'">+ انشر إعلان</button>
+
+<div id="modal"><div class="box">
+<h2>نشر إعلان</h2>
+<input id="name" placeholder="اسم المنتج">
+<input id="price" type="number" placeholder="السعر">
+<select id="category"><option>موبايلات</option><option>سيارات</option><option>ملابس</option><option>عقارات</option><option>أثاث</option><option>إلكترونيات</option><option>أخرى</option></select>
+<input id="city" placeholder="المدينة">
+<input id="phone" placeholder="رقم الهاتف">
+<textarea id="desc" placeholder="الوصف"></textarea>
+<p><b>صورة المنتج:</b></p>
+<div class="pick">
+<label>📷 الكاميرا<input type="file" accept="image/*" capture="environment" onchange="pick(this)"></label>
+<label>🖼️ المعرض<input type="file" accept="image/*" onchange="pick(this)"></label>
+</div>
+<img id="prev" style="width:100%;border-radius:12px;display:none;margin-top:10px">
+<button class="pub" onclick="publish()">نشر</button>
+<button class="pub" style="background:#888" onclick="modal.style.display='none'">إلغاء</button>
+</div></div>
 <div id="toast"></div>
+
 <script>
 const db=supabase.createClient(
 "https://dgpelujsfgfptxywcyss.supabase.co",
-"sb_publishable__WkxO3MvOmXDGR185oqgDA_Ym0MivpG");
-const CATS=[["الكل","🛍️"],["موبايلات","📱"],["سيارات","🚗"],["ملابس","👕"],["أثاث","🛋️"],["عقارات","🏠"],["إلكترونيات","💻"],["أخرى","📦"]];
-const ICON={"موبايلات":"📱","سيارات":"🚗","ملابس":"👕","أثاث":"🛋️","عقارات":"🏠","إلكترونيات":"💻","أخرى":"📦"};
+"sb_publishable__WkxO3MvOmXDGR185oqgDA_YmOMivpG");
+const CATS=[["الكل","🛍️"],["موبايلات","📱"],["سيارات","🚗"],["ملابس","👕"],["عقارات","🏠"],["أثاث","🛋️"],["إلكترونيات","💻"],["أخرى","📦"]];
+const ICON={"أخرى":"📦","إلكترونيات":"💻","عقارات":"🏠","أثاث":"🛋️","ملابس":"👕","سيارات":"🚗","موبايلات":"📱"};
 let products=[],cur="الكل",onlyFav=false,imgData="";
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 function toast(m){let t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3000)}
-function drawCats(){cats.innerHTML=CATS.map(c=>`<div class="cat ${cur==c[0]?"on":""}" onclick="setCat('${c[0]}')"><b>${c[1]}</b>${c[0]}</div>`).join("")}
-function setCat(c){cur=c;onlyFav=false;title.textContent=c=="الكل"?"أحدث المنتجات":c;drawCats();draw()}
+function drawCats(){cats.innerHTML=CATS.map(c=>`<div class="cat ${cur==c[0]?'on':''}" onclick="setCat('${c[0]}')">${c[1]} ${c[0]}</div>`).join("")+`<div class="cat ${onlyFav?'on':''}" onclick="onlyFav=!onlyFav;drawCats();draw()">❤️ المفضلة</div>`}
+function setCat(c){cur=c;onlyFav=false;title.textContent=c=="الكل"?"كل المنتجات":c;drawCats();draw()}
 async function load(){
- grid.innerHTML="<p style='padding:15px'>عم نحمّل...</p>";
- let r=await db.from("products").select("*").order("created_at",{ascending:false});
- if(r.error){toast("خطأ: "+r.error.message);products=[]}
- else products=r.data.map(p=>({id:p.id,name:p.name||p.title||"منتج",price:p.price||"",city:p.city||"",cat:p.category||"أخرى",phone:p.phone||"",desc:p.description||p.desc||"",img:p.image||p.image_url||""}));
- draw();
-}
+grid.innerHTML="<p style='padding:15px'>عم نحمل...</p>";
+let r=await db.from("products").select("*").order("created_at",{ascending:false});
+if(r.error){toast("خطأ: "+r.error.message);products=[]}
+else products=r.data.map(p=>({id:p.id,name:p.name||p.title||"منتج",price:p.price||0,city:p.city||"",cat:p.category||"أخرى",phone:p.phone||"",desc:p.description||"",img:p.image||p.image_url||""}));
+draw()}
 function draw(){
- let q=search.value.trim();
- let list=products.filter((p,i)=>(cur=="الكل"||p.cat==cur)&&(!onlyFav||favs.includes(p.id??i))&&(p.name+p.city+p.cat).includes(q));
- grid.innerHTML=list.length?list.map(p=>{let i=products.indexOf(p);return `
- <article class="card" onclick="openD(${i})">
- <div class="pic">${p.img?`<img src="${p.img}">`:(ICON[p.cat]||"🛍️")}
- <button class="heart" onclick="event.stopPropagation();fav('${p.id??i}')">${favs.includes(p.id??i)?"❤️":"🤍"}</button></div>
- <div class="info"><h3>${p.name}</h3><div class="price">${p.price}</div>
- <div class="meta"><span>📍 ${p.city}</span><span>${p.cat}</span></div></div></article>`}).join("")
- :"<p style='padding:20px'>ما في منتجات هلق، انشر أول منتج 👇</p>";
-}
-function fav(k){favs=favs.includes(k)?favs.filter(x=>x!=k):[...favs,k];localStorage.setItem("favs",JSON.stringify(favs));draw()}
-photo.onchange=()=>{let f=photo.files[0];if(!f)return;let r=new FileReader();r.onload=e=>imgData=e.target.result;r.readAsDataURL(f)};
-async function publish(){
- if(!nm.value.trim())return toast("اكتب اسم المنتج");
- if(!pr.value.trim())return toast("اكتب السعر");
- pubBtn.disabled=true;pubBtn.textContent="عم يننشر...";
- let r=await db.from("products").insert([{name:nm.value.trim(),price:pr.value.trim(),category:ct.value,city:ci.value,phone:ph.value.trim(),description:ds.value.trim(),image:imgData}]);
- pubBtn.disabled=false;pubBtn.textContent="نشر المنتج 🚀";
- if(r.error)return toast("ما اننشر: "+r.error.message);
- addM.classList.remove("open");nm.value=pr.value=ph.value=ds.value="";imgData="";photo.value="";
- toast("اننشر منتجك 🎉");setCat("الكل");load();
-}
-function openD(i){let p=products[i];
- detail.innerHTML=`<button class="close" onclick="detM.classList.remove('open')">✕</button>
- <div class="dpic">${p.img?`<img src="${p.img}">`:(ICON[p.cat]||"🛍️")}</div>
- <h2 style="padding:0">${p.name}</h2><div class="price" style="font-size:27px">${p.price}</div>
- <p>📍 ${p.city} · ${p.cat}</p><p>${p.desc||"ما في وصف"}</p>
- <div class="acts"><a style="background:#222" href="${p.phone?"tel:"+p.phone:"#"}" onclick="${p.phone?"":"toast('ما في رقم');return false"}">📞 اتصال</a>
- <a style="background:#25d366" href="${p.phone?"https://wa.me/963"+p.phone.replace(/^0/,""):"#"}" onclick="${p.phone?"":"toast('ما في رقم');return false"}">💬 واتساب</a></div>`;
- detM.classList.add("open");
-}
-search.oninput=draw;
-document.querySelectorAll(".modal").forEach(m=>m.onclick=e=>{if(e.target==m)m.classList.remove("open")});
-drawCats();load();
-</script></body></html>
+let q=search.value.trim();
+let list=products.filter(p=>(cur=="الكل"||p.cat==cur)&&(!onlyFav||favs.includes(p.id))&&p.name.includes(q));
+grid.innerHTML=list.length?list.map(p=>`<div class="card">
+${p.img?`<img src="${p.img}">`:`<div class="noimg">${ICON[p.cat]||"📦"}</div>`}
+<div class="info"><button class="fav" onclick="fav(${p.id})">${favs.includes(p.id)?"❤️":"🤍"}</button>
+<b>${p.name}</b><div class="price">${p.price} ل.س</div><div>${p.city}</div><p>${p.desc}</p>
+${p.phone?`<a class="call" href="tel
