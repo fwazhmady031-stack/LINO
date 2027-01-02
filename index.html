@@ -144,4 +144,17 @@ document.getElementById("publishBtn").onclick=async()=>{
 load();
 </script>
 </body>
-</html>
+</html> <style>
+body{padding-bottom:90px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:8px 0 12px;box-shadow:0 -2px 10px #0002;z-index:99;font-family:sans-serif}
+.bottom div{text-align:center;font-size:13px;cursor:pointer}
+.bottom span{display:block;font-size:24px}
+.plus{background:#ff6a00;color:#fff;width:58px;height:58px;border-radius:50%;font-size:36px;line-height:54px;margin-top:-34px;box-shadow:0 3px 10px #0003}
+</style>
+<div class="bottom">
+<div onclick="document.getElementById('list').scrollIntoView()"><span>🏠</span>الرئيسية</div>
+<div><span>🧩</span>التصنيفات</div>
+<div onclick="window.scrollTo({top:0,behavior:'smooth'})"><div class="plus">+</div>انشر</div>
+<div><span>❤️</span>المفضلة</div>
+<div><span>👤</span>حسابي</div>
+</div>
