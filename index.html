@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -9,7 +8,7 @@
 body{font-family:sans-serif;background:#f5f5f5;margin:0;padding:16px}
 h1{text-align:center}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#fff;border-radius:12px;padding:12px}
+.card{background:#fff;border-radius:12px;padding:10px}
 .card img{width:100%;height:140px;object-fit:cover;border-radius:8px}
 .price{color:green;font-weight:bold}
 </style>
@@ -19,16 +18,15 @@ h1{text-align:center}
 <div class="grid" id="products"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const supabase = window.supabase.createClient("حط_رابط_مشروعك", "حط_مفتاح_anon");
+const supabase = window.supabase.createClient("https://dgpelujsfgfptxywcyss.supabase.co", "sb_publishable__WkxO3MvOmXDGR185oqgDA_Ym0MivpG");
 async function load(){
   const {data,error} = await supabase.from("products").select("*");
-  if(error){document.getElementById("products").innerHTML="في خطأ: "+error.message;return;}
-  document.getElementById("products").innerHTML = data.map(p=>`
+  if(error){document.getElementById("products").innerHTML = "صار خطأ: " + error.message; return;}
+  document.getElementById("products").innerHTML = data.map(p => `
     <div class="card">
-      <img src="${p.image_url||''}">
-      <h3>${p.name}</h3>
-      <p>${p.description||''}</p>
-      <p class="price">${p.price}</p>
+      ${p.image_url ? `<img src="${p.image_url}">` : ""}
+      <h3>${p.name || ""}</h3>
+      <p class="price">${p.price || ""}</p>
     </div>`).join("");
 }
 load();
