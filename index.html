@@ -157,4 +157,18 @@ body{padding-bottom:90px}
 <div onclick="window.scrollTo({top:0,behavior:'smooth'})"><div class="plus">+</div>انشر</div>
 <div><span>❤️</span>المفضلة</div>
 <div><span>👤</span>حسابي</div>
-</div>
+</div> <style>
+body{background:#fff7f0!important;font-family:sans-serif}
+button{background:#ff6a00!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:15px!important;font-size:18px!important}
+input,textarea{border:1px solid #ffd2b3!important;border-radius:14px!important;padding:14px!important;background:#fff!important}
+#top{background:linear-gradient(135deg,#ff7a00,#ff9a3c);color:#fff;padding:22px 16px;border-radius:0 0 24px 24px;text-align:center;margin:-8px -8px 16px}
+#top b{font-size:42px;letter-spacing:3px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
+.cats div{background:#fff;border:1px solid #ffd2b3;border-radius:20px;padding:9px 16px;white-space:nowrap}
+</style>
+<div id="top"><b>LINO</b><div>سوقك القريب منك 🧡</div></div>
+<div class="cats" id="cats"><div>🏠 الكل</div><div>📱 موبايلات</div><div>🚗 سيارات</div><div>👕 ملابس</div><div>🛋️ أثاث</div><div>🏡 عقارات</div></div>
+<script>
+document.body.prepend(document.getElementById('cats'));
+document.body.prepend(document.getElementById('top'));
+</script>
