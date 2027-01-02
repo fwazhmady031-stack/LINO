@@ -203,4 +203,23 @@ document.querySelectorAll('img').forEach(img=>{
   c.style.cssText='background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0002;margin:12px 0;padding:0';
 });
 },1500);
+  </script> <script>
+let ids={};
+setTimeout(()=>document.querySelectorAll('img').forEach(i=>{
+  let m=i.parentElement.textContent.match(/id:\s*(\d+)/);
+  if(m) ids[i.src]=m[1];
+}),1000);
+setTimeout(()=>document.querySelectorAll('img').forEach(i=>{
+  if(!ids[i.src]) return;
+  let b=document.createElement('button');
+  b.textContent='🗑️ مسح';
+  b.style.cssText='background:#e53935!important;width:calc(100% - 24px);margin:0 12px 12px';
+  b.onclick=async()=>{
+    if(!confirm('متأكد بدك تمسحو؟')) return;
+    let r=await supabase.from('traders').delete().eq('id',ids[i.src]);
+    alert(r.error?r.error.message:'انمسح ✅');
+    location.reload();
+  };
+  i.parentElement.appendChild(b);
+}),2000);
   </script>
