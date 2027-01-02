@@ -1,305 +1,142 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>المنتجات</title>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LINO</title>
 <style>
-body{font-family:sans-serif;background:#f5f5f5;margin:0;padding:15px}
-h1,h2{text-align:center}
-input,textarea{
-  width:100%;padding:14px;font-size:18px;margin:6px 0;
-  border:1px solid #ccc;border-radius:10px;box-sizing:border-box;
-}
-#msg{text-align:center;padding:20px;font-size:18px}
-.card{background:#fff;border-radius:12px;padding:15px;margin:12px 0;box-shadow:0 2px 6px #0002}
-.card div{margin:6px 0;word-break:break-word}
-.card img{width:100%;border-radius:10px}
-b{color:#555}
-button{
-  width:100%;padding:14px;font-size:18px;margin:6px 0;
-  border:0;border-radius:10px;color:#fff;
-}
-#photoBtn{background:#16a34a}
-#publishBtn{background:#dc2626}
-#refreshBtn{background:#2563eb}
-#prev{width:100%;border-radius:12px;display:none;margin-bottom:12px}
-</style>
-</head>
-<body>
-<h1>انشر منتجك</h1>
-<input id="title" placeholder="اسم السيارة / الموبايل">
-<input id="price" placeholder="السعر" inputmode="numeric">
-<input id="phone" placeholder="رقم الهاتف" inputmode="tel">
-<textarea id="desc" placeholder="الوصف"></textarea>
-<button id="photoBtn">📷 صورة من الكاميرا / المعرض</button>
-<input id="photo" type="file" accept="image/*" hidden>
-<img id="prev">
-<button id="publishBtn">نشر</button>
-<h2>المنتجات</h2>
-<button id="refreshBtn">تحديث</button>
-<input id="search" placeholder="ابحث بالمنتجات...">
+body{font-family:sans-serif;background:#fff7f0;margin:0;padding:14px 14px 95px;color:#222}
+h1{color:#ff6a00;text-align:center;margin:8px}
+input,textarea,select,button{width:100%;padding:13px;margin:5px 0;border:1px solid #ddd;border-radius:12px;font-size:16px;box-sizing:border-box;background:#fff}
+button{background:#ff6a00;color:#fff;border:0;font-weight:bold}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.chips button{width:auto;white-space:nowrap;background:#fff;color:#ff6a00;border:1px solid #ff6a00;padding:8px 14px}
+.chips button.on{background:#ff6a00;color:#fff}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0002;margin:14px 0}
+.card img{width:100%;height:230px;object-fit:cover}
+.p{padding:12px}.price{color:#ff6a00;font-size:23px;font-weight:bold}
+.tag{background:#ffe0cc;color:#ff6a00;padding:3px 10px;border-radius:20px;font-size:13px}
+a.btn{display:block;text-align:center;padding:13px;border-radius:12px;text-decoration:none;margin-top:8px;font-weight:bold}
+.call{background:#ff6a00;color:#fff}.wa{background:#25d366;color:#fff}
+.del{background:#e53935}.edit{background:#1976d2}.fav{background:#fff;color:#e53935;border:1px solid #e53935}
+#preview{width:100%;height:200px;object-fit:cover;border-radius:12px;display:none}
+nav{position:fixed;bottom:0;right:0;left:0;background:#fff;display:flex;box-shadow:0 -2px 10px #0002;z-index:9}
+nav button{background:#fff;color:#ff6a00;border-radius:0;margin:0;font-size:14px}
+</style></head><body>
+<h1>LINO</h1>
+<input id="search" placeholder="🔍 ابحث عن منتج...">
+<div class="chips" id="chips"></div>
+<select id="sort" onchange="draw()">
+<option value="new">الأحدث أولا</option>
+<option value="cheap">السعر: من الأرخص</option>
+<option value="exp">السعر: من الأغلى</option>
+</select>
 <div id="msg">جاري التحميل...</div>
 <div id="list"></div>
+
+<h3 id="addTitle">➕ نشر منتج</h3>
+<input id="name" placeholder="اسم المنتج *">
+<input id="price" placeholder="السعر *" inputmode="numeric">
+<input id="phone" placeholder="رقم الهاتف *" inputmode="tel">
+<select id="cat">
+<option>عام</option><option>سيارات</option><option>عقارات</option>
+<option>موبايلات</option><option>ملابس</option><option>أثاث</option>
+<option>خدمات</option><option>أخرى</option>
+</select>
+<textarea id="description" placeholder="وصف المنتج"></textarea>
+<div class="row">
+<button type="button" onclick="cam.click()">📷 الكاميرا</button>
+<button type="button" onclick="gal.click()">🖼️ معرض الصور</button>
+</div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="gal" type="file" accept="image/*" hidden>
+<img id="preview">
+<button id="pubBtn" onclick="publish()">🚀 نشر المنتج</button>
+<button id="cancelBtn" style="display:none;background:#777" onclick="resetForm()">إلغاء التعديل</button>
+
+<nav>
+<button onclick="goHome()">🏠<br>الرئيسية</button>
+<button onclick="showFavs()">❤️<br>المفضلة</button>
+<button onclick="document.getElementById('addTitle').scrollIntoView({behavior:'smooth'})">➕<br>نشر</button>
+<button onclick="load()">🔄<br>تحديث</button>
+</nav>
+
 <script>
-const SUPABASE_URL="https://dgpelujsfgfptxywcyss.supabase.co";
-const SUPABASE_KEY="sb_publishable__WkxO3MvOmXDGR185oqgDA_Ym0MivpG";
-let all=[];
-let photoFile=null; async function load(){
-  document.getElementById("msg").textContent="جاري التحميل...";
-  try{
-    const r=await fetch(
-      SUPABASE_URL+"/rest/v1/traders?select=*",
-      {headers:{apikey:SUPABASE_KEY}}
-    );
-    const data=await r.json();
-    if(!r.ok) throw new Error(data.message||r.status);
-    all=data;
-    show(all);
-  }catch(e){
-    document.getElementById("msg").textContent="خطأ: "+e.message;
-  }
-}
-function show(rows){
-  document.getElementById("msg").textContent=
-    rows.length?("عدد المنتجات: "+rows.length):"لا يوجد منتجات";
-  document.getElementById("list").innerHTML=
-    rows.map(row=>
-      '<div class="card">'+
-      Object.entries(row)
-        .filter(([k,v])=>v!==null&&v!=="")
-        .map(([k,v])=>
-          String(v).startsWith("http")&&
-          (k.includes("image")||k.includes("photo"))
-          ?'<img src="'+v+'">'
-          :"<div><b>"+k+":</b> "+v+"</div>"
-        ).join("")+
-      "</div>"
-    ).join("");
-}
-document.getElementById("search")
-.addEventListener("input",e=>{
-  const q=e.target.value.trim().toLowerCase();
-  show(all.filter(row=>
-    JSON.stringify(row).toLowerCase().includes(q)
-  ));
-}); 
-document.getElementById("refreshBtn").onclick=load; document.getElementById("photoBtn").onclick=()=>{
-  document.getElementById("photo").click();
-};
-document.getElementById("photo").onchange=e=>{
-  photoFile=e.target.files[0]||null;
-  if(!photoFile)return;
-  const img=document.getElementById("prev");
-  img.src=URL.createObjectURL(photoFile);
-  img.style.display="block";
-};
-document.getElementById("publishBtn").onclick=async()=>{
-  const msg=document.getElementById("msg");
-  msg.textContent="جاري النشر...";
-  try{
-    let image_url="";
-    if(photoFile){
-      const name=Date.now()+"_"+photoFile.name;
-      const up=await fetch(
-        SUPABASE_URL+"/storage/v1/object/images/"+name,
-        {
-          method:"POST",
-          headers:{
-            apikey:SUPABASE_KEY,
-            "Content-Type":photoFile.type
-          },
-          body:photoFile
-        }
-      );
-      if(!up.ok) throw new Error(await up.text());
-      image_url=SUPABASE_URL+
-        "/storage/v1/object/public/images/"+name;
-    }
-    const r=await fetch(
-      SUPABASE_URL+"/rest/v1/traders",
-      {
-        method:"POST",
-        headers:{
-          apikey:SUPABASE_KEY,
-          "Content-Type":"application/json",
-          Prefer:"return=minimal"
-        },
-        body:JSON.stringify({
-          name:document.getElementById("title").value,
-          price:document.getElementById("price").value,
-          phone:document.getElementById("phone").value,
-          description:document.getElementById("desc").value,
-          image_url:image_url
-        })
-      }
-    );
-    if(!r.ok) throw new Error(await r.text());
-    msg.textContent="اننشر ✅";
-    load();
-  }catch(e){
-    msg.textContent="ما اننشر: "+e.message;
-  }
-};
+const U="https://dgpelujsfgfptxywcyss.supabase.co";
+const K="sb_publishable__WkxO3MvOmXDGR185oqgDA_Ym0MivpG";
+const H={apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"};
+const CATS=["الكل","عام","سيارات","عقارات","موبايلات","ملابس","أثاث","خدمات","أخرى"];
+let all=[],photo="",editId=null,curCat="الكل",onlyFavs=false;
+let favs=JSON.parse(localStorage.getItem("favs")||"[]");
+chips.innerHTML=CATS.map(c=>`<button class="${c=='الكل'?'on':''}" onclick="setCat('${c}',this)">${c}</button>`).join("");
+function setCat(c,el){curCat=c;onlyFavs=false;
+ document.querySelectorAll(".chips button").forEach(b=>b.classList.remove("on"));el.classList.add("on");draw();}
+function goHome(){onlyFavs=false;curCat="الكل";search.value="";draw();
+ window.scrollTo({top:0,behavior:"smooth"});}
+function showFavs(){onlyFavs=true;draw();window.scrollTo({top:0,behavior:"smooth"});}
+function pick(e){let f=e.target.files[0];if(!f)return;let img=new Image();
+ img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,800/img.width);
+ c.width=img.width*s;c.height=img.height*s;
+ c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+ photo=c.toDataURL("image/jpeg",0.7);preview.src=photo;preview.style.display="block";};
+ img.src=URL.createObjectURL(f);}
+cam.onchange=pick;gal.onchange=pick;
+async function load(){msg.textContent="جاري التحميل...";
+ let r=await fetch(U+"/rest/v1/traders?select=*&order=id.desc",{headers:H});
+ if(!r.ok){msg.textContent="خطأ "+r.status;return;}
+ all=await r.json();draw();}
+function parse(x){let d=(x.description||"").split("const ")[0];
+ let m=d.match(/^\[(.*?)\]\s*([\s\S]*)$/);
+ return m?{cat:m[1],desc:m[2]}:{cat:"عام",desc:d};}
+function draw(){
+ let rows=all.filter(x=>{
+  let p=parse(x);
+  return (curCat=="الكل"||p.cat==curCat)
+   &&(!onlyFavs||favs.includes(x.id))
+   &&JSON.stringify(x).includes(search.value);});
+ if(sort.value=="cheap")rows.sort((a,b)=>(+a.price||0)-(+b.price||0));
+ if(sort.value=="exp")rows.sort((a,b)=>(+b.price||0)-(+a.price||0));
+ msg.textContent=rows.length?"عدد المنتجات: "+rows.length:"لا يوجد منتجات";
+ list.innerHTML=rows.map(x=>{let p=parse(x);return `<div class="card">
+ <img src="${x.image_url||''}" onerror="this.src='https://placehold.co/600x400/ffe0cc/ff6a00?text=LINO'">
+ <div class="p"><span class="tag">${p.cat}</span>
+ <b style="font-size:22px;display:block;margin-top:6px">${x.name||''}</b>
+ <div class="price">${x.price||''}</div>
+ <div style="color:#666">${p.desc}</div>
+ <a class="btn call" href="tel:${x.phone||''}">📞 اتصال ${x.phone||''}</a>
+ <a class="btn wa" target="_blank" href="https://wa.me/${(x.phone||'').replace(/^0/,'963')}?text=${encodeURIComponent('مرحبا، بدي استفسر عن: '+(x.name||''))}">💬 واتساب</a>
+ <div class="row">
+ <button class="fav" onclick="toggleFav(${x.id})">${favs.includes(x.id)?'❤️ بالمفضلة':'🤍 مفضلة'}</button>
+ <button class="edit" onclick="shareProd('${(x.name||'').replace(/'/g,'')}','${x.price||''}')">🔗 مشاركة</button>
+ </div>
+ <div class="row">
+ <button class="edit" onclick="startEdit(${x.id})">✏️ تعديل</button>
+ <button class="del" onclick="del(${x.id})">🗑️ مسح</button>
+ </div></div></div>`;}).join("");}
+search.oninput=draw;
+function toggleFav(id){favs=favs.includes(id)?favs.filter(f=>f!=id):[...favs,id];
+ localStorage.setItem("favs",JSON.stringify(favs));draw();}
+function shareProd(n,p){let t=n+" - "+p+"\nhttps://fwazhmady031-stack.github.io/LINO/";
+ if(navigator.share)navigator.share({title:"LINO",text:t});
+ else{navigator.clipboard.writeText(t);alert("اننسخ الرابط ✅");}}
+function startEdit(id){let x=all.find(a=>a.id==id);let p=parse(x);
+ editId=id;name.value=x.name||"";price.value=x.price||"";phone.value=x.phone||"";
+ cat.value=p.cat;description.value=p.desc;photo=x.image_url||"";
+ if(photo){preview.src=photo;preview.style.display="block";}
+ pubBtn.textContent="💾 حفظ التعديل";cancelBtn.style.display="block";
+ addTitle.scrollIntoView({behavior:"smooth"});}
+function resetForm(){editId=null;photo="";
+ name.value=price.value=phone.value=description.value="";
+ preview.style.display="none";pubBtn.textContent="🚀 نشر المنتج";
+ cancelBtn.style.display="none";}
+async function publish(){
+ if(!name.value||!price.value||!phone.value){alert("عبي الاسم والسعر والرقم");return;}
+ let body={name:name.value,price:price.value,phone:phone.value,
+  description:"["+cat.value+"] "+description.value,image_url:photo};
+ let url=editId?U+"/rest/v1/traders?id=eq."+editId:U+"/rest/v1/traders";
+ let r=await fetch(url,{method:editId?"PATCH":"POST",headers:H,body:JSON.stringify(body)});
+ if(!r.ok){alert("خطأ "+r.status+" "+await r.text());return;}
+ alert(editId?"انحفظ التعديل ✅":"اننشر ✅");resetForm();load();goHome();}
+async function del(id){if(!confirm("متأكد بدك تمسحو؟"))return;
+ let r=await fetch(U+"/rest/v1/traders?id=eq."+id,{method:"DELETE",headers:H});
+ alert(r.ok?"انمسح ✅":"خطأ "+r.status);load();}
 load();
-</script>
-</body>
-</html> <style>
-body{padding-bottom:90px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:8px 0 12px;box-shadow:0 -2px 10px #0002;z-index:99;font-family:sans-serif}
-.bottom div{text-align:center;font-size:13px;cursor:pointer}
-.bottom span{display:block;font-size:24px}
-.plus{background:#ff6a00;color:#fff;width:58px;height:58px;border-radius:50%;font-size:36px;line-height:54px;margin-top:-34px;box-shadow:0 3px 10px #0003}
-</style>
-<div class="bottom">
-<div onclick="document.getElementById('list').scrollIntoView()"><span>🏠</span>الرئيسية</div>
-<div><span>🧩</span>التصنيفات</div>
-<div onclick="window.scrollTo({top:0,behavior:'smooth'})"><div class="plus">+</div>انشر</div>
-<div><span>❤️</span>المفضلة</div>
-<div><span>👤</span>حسابي</div>
-</div> <style>
-body{background:#fff7f0!important;font-family:sans-serif}
-button{background:#ff6a00!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:15px!important;font-size:18px!important}
-input,textarea{border:1px solid #ffd2b3!important;border-radius:14px!important;padding:14px!important;background:#fff!important}
-#top{background:linear-gradient(135deg,#ff7a00,#ff9a3c);color:#fff;padding:22px 16px;border-radius:0 0 24px 24px;text-align:center;margin:-8px -8px 16px}
-#top b{font-size:42px;letter-spacing:3px}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
-.cats div{background:#fff;border:1px solid #ffd2b3;border-radius:20px;padding:9px 16px;white-space:nowrap}
-</style>
-<div id="top"><b>LINO</b><div>سوقك القريب منك 🧡</div></div>
-<div class="cats" id="cats"><div>🏠 الكل</div><div>📱 موبايلات</div><div>🚗 سيارات</div><div>👕 ملابس</div><div>🛋️ أثاث</div><div>🏡 عقارات</div></div>
-<script>
-document.body.prepend(document.getElementById('cats'));
-document.body.prepend(document.getElementById('top'));
-</script> <style>
-#top,#top b{color:#fff!important}
-</style>
-<script>
-let formEls=[];
-document.querySelectorAll('h1,h2,input,textarea,button').forEach(e=>{
-  if(e.textContent.includes('انشر منتجك')||e.tagName=='TEXTAREA'||e.textContent.trim()=='نشر'||e.textContent.includes('صورة من')) formEls.push(e);
-});
-formEls.push(...[...document.querySelectorAll('input')].slice(0,3));
-formEls.forEach(e=>e.style.display='none');
-document.querySelectorAll('div').forEach(d=>{
-  if(d.textContent.trim()=='+') d.onclick=()=>{
-    let show=formEls[0].style.display=='none';
-    formEls.forEach(e=>e.style.display=show?'':'none');
-    window.scrollTo({top:0,behavior:'smooth'});
-  };
-});
-                     </script> <script>
-setTimeout(()=>{
-document.querySelectorAll('img').forEach(img=>{
-  let c=img.parentElement, t=c.textContent;
-  if(!t.includes('name:')) return;
-  let g=k=>(t.match(new RegExp(k+':\\s*([^\\n]+)'))||[])[1]||'';
-  c.innerHTML=`<img src="${img.src}" style="width:100%;height:220px;object-fit:cover;border-radius:16px">
-  <div style="padding:12px;text-align:right">
-  <b style="font-size:22px">${g('name')}</b>
-  <div style="color:#ff6a00;font-size:22px;font-weight:bold">${g('price')}</div>
-  <div style="color:#666">${g('description')}</div>
-  <a href="tel:${g('phone')}" style="display:block;background:#ff6a00;color:#fff;text-align:center;padding:13px;border-radius:12px;text-decoration:none;margin-top:10px">📞 اتصال</a></div>`;
-  c.style.cssText='background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0002;margin:12px 0;padding:0';
-});
-},1500);
-  </script> <script>
-let ids={};
-setTimeout(()=>document.querySelectorAll('img').forEach(i=>{
-  let m=i.parentElement.textContent.match(/id:\s*(\d+)/);
-  if(m) ids[i.src]=m[1];
-}),1000);
-setTimeout(()=>document.querySelectorAll('img').forEach(i=>{
-  if(!ids[i.src]) return;
-  let b=document.createElement('button');
-  b.textContent='🗑️ مسح';
-  b.style.cssText='background:#e53935!important;width:calc(100% - 24px);margin:0 12px 12px';
-  b.onclick=async()=>{
-    if(!confirm('متأكد بدك تمسحو؟')) return;
-    let r=await supabase.from('traders').delete().eq('id',ids[i.src]);
-    alert(r.error?r.error.message:'انمسح ✅');
-    location.reload();
-  };
-  i.parentElement.appendChild(b);
-}),2000);
-  </script> <script>
-setTimeout(()=>{
-document.querySelectorAll('img').forEach(img=>{
-  let c=img.parentElement, t=c.textContent;
-  if(!t.includes('name:')) return;
-  let g=k=>((t.match(new RegExp(k+':\\s*(.*?)(?=(id|created_at|name|price|phone|description|image_url):|$)'))||[])[1]||'').trim();
-  c.innerHTML=`<img src="${g('image_url')||img.src}" style="width:100%;height:220px;object-fit:cover">
-  <div style="padding:12px;text-align:right">
-  <b style="font-size:22px">${g('name')}</b>
-  <div style="color:#ff6a00;font-size:22px;font-weight:bold">${g('price')}</div>
-  <div style="color:#666">${g('description')}</div>
-  <a href="tel:${g('phone')}" style="display:block;background:#ff6a00;color:#fff;text-align:center;padding:13px;border-radius:12px;text-decoration:none;margin-top:10px">📞 اتصال</a></div>`;
-  c.style.cssText='background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0002;margin:12px 0;padding:0';
-});
-},1200);
-  </script> <script>
-setTimeout(()=>{
-document.querySelectorAll('img').forEach(img=>{
-  let c=img.parentElement, t=c.textContent;
-  if(!t.includes('name:')) return;
-  let s=(a,b)=>((t.split(a+':')[1]||'').split(b+':')[0]||'').trim();
-  let id=s('id','created_at');
-  c.innerHTML=`<img src="${img.src}" onerror="this.src='https://placehold.co/600x400/ffe0cc/ff6a00?text=LINO'" style="width:100%;height:220px;object-fit:cover">
-  <div style="padding:12px;text-align:right">
-  <b style="font-size:22px">${s('name','price')}</b>
-  <div style="color:#ff6a00;font-size:22px;font-weight:bold">${s('price','phone')}</div>
-  <div style="color:#666;margin:6px 0">${s('description','image_url')}</div>
-  <a href="tel:${s('phone','description')}" style="display:block;background:#ff6a00;color:#fff;text-align:center;padding:13px;border-radius:12px;text-decoration:none">📞 اتصال</a>
-  <button id="del${id}" style="background:#e53935!important;width:100%;margin-top:8px">🗑️ مسح</button></div>`;
-  c.style.cssText='background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0002;margin:12px 0;padding:0';
-  document.getElementById('del'+id).onclick=async()=>{
-    if(!confirm('متأكد بدك تمسحو؟')) return;
-    let r=await supabase.from('traders').delete().eq('id',id);
-    alert(r.error?r.error.message:'انمسح ✅');
-    location.reload();
-  };
-});
-},800);
-    </script> <script>
-setInterval(()=>{
-document.querySelectorAll('img').forEach(img=>{
-  let c=img.parentElement, t=c.textContent;
-  if(!t.includes('name:')||c.dataset.done) return;
-  c.dataset.done=1;
-  let s=(a,b)=>((t.split(a+':')[1]||'').split(b+':')[0]||'').trim();
-  let id=s('id','created_at');
-  c.innerHTML=`<img src="${img.src}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/ffe0cc/ff6a00?text=LINO'" style="width:100%;height:220px;object-fit:cover">
-  <div style="padding:12px;text-align:right;color:#222">
-  <b style="font-size:22px">${s('name','price')}</b>
-  <div style="color:#ff6a00;font-size:22px;font-weight:bold">${s('price','phone')}</div>
-  <div style="color:#666;margin:6px 0">${s('description','image_url')}</div>
-  <a href="tel:${s('phone','description')}" style="display:block;background:#ff6a00;color:#fff;text-align:center;padding:13px;border-radius:12px;text-decoration:none">📞 اتصال</a>
-  <button onclick="delProd('${id}')" style="background:#e53935!important;width:100%;margin-top:8px">🗑️ مسح</button></div>`;
-  c.style.cssText='background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0002;margin:12px 0;padding:0';
-});
-},400);
-async function delProd(id){
-  if(!confirm('متأكد بدك تمسحو؟')) return;
-  let r=await supabase.from('traders').delete().eq('id',id);
-  alert(r.error?r.error.message:'انمسح ✅');
-  location.reload();
-}
-     </script> <script>
-setInterval(()=>{
-document.querySelectorAll('img').forEach(img=>{
-  let c=img.parentElement, t=c.textContent.split('return;')[0].split('setTimeout')[0].split('setInterval')[0];
-  if(!t.includes('name:')||c.dataset.done) return;
-  c.dataset.done=1;
-  let s=(a,b)=>((t.split(a+':')[1]||'').split(b+':')[0]||'').trim();
-  let id=s('id','created_at');
-  c.innerHTML=`<img src="${img.src}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/ffe0cc/ff6a00?text=LINO'" style="width:100%;height:220px;object-fit:cover">
-  <div style="padding:12px;text-align:right;color:#222">
-  <b style="font-size:22px">${s('name','price')}</b>
-  <div style="color:#ff6a00;font-size:22px;font-weight:bold">${s('price','phone')}</div>
-  <div style="color:#666;margin:6px 0">${s('description','image_url')}</div>
-  <a href="tel:${s('phone','description')}" style="display:block;background:#ff6a00;color:#fff;text-align:center;padding:13px;border-radius:12px;text-decoration:none">📞 اتصال</a>
-  <button onclick="delProd('${id}')" style="background:#e53935!important;width:100%;margin-top:8px">🗑️ مسح</button></div>`;
-  c.style.cssText='background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0002;margin:12px 0;padding:0';
-});
-},200);
-</script>
+</script></body></html>
